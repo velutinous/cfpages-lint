@@ -1,0 +1,28 @@
+name: cfpages-lint
+description: Lint a Cloudflare Pages _redirects and _headers file, and fail the build on errors.
+branding:
+  icon: check-circle
+  color: purple
+inputs:
+  path:
+    description: Directory that holds _redirects and _headers.
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail the job on this level or worse: error, warning, or never."
+    required: false
+    default: "error"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        node "${{ github.action_path }}/bin/cfpages-lint.js" "${{ inputs.path }}"
+        code=$?
+        if [ "${{ inputs.fail-on }}" = "never" ]; then exit 0; fi
+        if [ "${{ inputs.fail-on }}" = "warning" ]; then
+          node "${{ github.action_path }}/bin/cfpages-lint.js" "${{ inputs.path }}" --json \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);process.exit(r.summary.errors||r.summary.warnings?1:0)})'
+          exit $?
+        fi
+        exit $code

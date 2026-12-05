@@ -1,0 +1,20 @@
+{
+  "name": "cfpages-lint",
+  "version": "1.0.0",
+  "description": "Lint Cloudflare Pages _redirects and _headers files for mistakes before you deploy. Zero dependencies.",
+  "type": "module",
+  "bin": { "cfpages-lint": "bin/cfpages-lint.js" },
+  "exports": {
+    ".": "./lib/lint.js",
+    "./redirects": "./lib/redirects.js",
+    "./headers": "./lib/headers.js"
+  },
+  "files": ["lib", "bin", "LICENSE", "README.md"],
+  "scripts": { "test": "node --test" },
+  "keywords": ["cloudflare", "cloudflare-pages", "redirects", "headers", "linter", "static-site", "zero-dependencies", "cli"],
+  "license": "MIT",
+  "author": "Luca",
+  "repository": { "type": "git", "url": "https://github.com/velutinous/cfpages-lint.git" },
+  "homepage": "https://velutinous.github.io/cfpages-lint/demo/",
+  "engines": { "node": ">=20" }
+}
