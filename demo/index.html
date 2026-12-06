@@ -63,7 +63,7 @@
 <body>
 <div class="wrap">
   <h1>Is your Pages config <span class="g">going to work?</span></h1>
-  <p class="lede">Cloudflare Pages reads <code>_redirects</code> and <code>_headers</code> files with their own rules, and a small mistake — an unsupported status code, two splats, a rule past the limit — is silently dropped at deploy time. Paste yours below and see the problems live, in your browser. <a href="https://github.com/velutinous/cfpages-lint">See the project</a>.</p>
+  <p class="lede">Cloudflare Pages reads <code>_redirects</code>, <code>_headers</code> and <code>_routes.json</code> files with their own rules, and a small mistake — an unsupported status code, two splats, a rule past the limit — is silently dropped at deploy time. Paste yours below and see the problems live, in your browser. <a href="https://github.com/velutinous/cfpages-lint">See the project</a>.</p>
 
   <div class="cols">
     <div class="panel">
@@ -74,6 +74,11 @@
       <div class="label"><span>Headers</span> <code>_headers</code></div>
       <textarea id="headers" spellcheck="false" aria-label="_headers file"></textarea>
     </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <div class="label"><span>Function routes</span> <code>_routes.json</code></div>
+    <textarea id="routes" spellcheck="false" aria-label="_routes.json file" style="min-height:130px"></textarea>
   </div>
 
   <div class="report" id="report"></div>
@@ -109,14 +114,22 @@
 /draft/*/*
   X-Robots-Tag: noindex`;
 
+  const sampleRoutes = `{
+  "version": 2,
+  "include": ["/api/*"],
+  "exclude": ["/build/*/*"]
+}`;
+
   const rEl = document.getElementById("redirects");
   const hEl = document.getElementById("headers");
+  const oEl = document.getElementById("routes");
   const out = document.getElementById("report");
   rEl.value = sampleRedirects;
   hEl.value = sampleHeaders;
+  oEl.value = sampleRoutes;
 
   function render() {
-    const { findings, summary } = lint({ redirects: rEl.value, headers: hEl.value });
+    const { findings, summary } = lint({ redirects: rEl.value, headers: hEl.value, routes: oEl.value });
     const dot = summary.errors ? DOT.error : summary.warnings ? DOT.warning : DOT.ok;
     const counts = [["error", summary.errors], ["warning", summary.warnings], ["info", summary.info]]
       .filter(([, n]) => n).map(([l, n]) => `<span class="pill"><b>${n}</b> ${LABEL[l]}</span>`).join("");
@@ -144,6 +157,7 @@
 
   rEl.addEventListener("input", render);
   hEl.addEventListener("input", render);
+  oEl.addEventListener("input", render);
   render();
 </script>
 </body>

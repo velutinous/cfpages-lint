@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // cfpages-lint — check a Cloudflare Pages `_redirects` and `_headers` for mistakes.
 //
-//   cfpages-lint [dir]                 Lint _redirects and _headers in <dir> (default: .)
+//   cfpages-lint [dir]                 Lint _redirects, _headers and _routes.json in <dir> (default: .)
 //   cfpages-lint --redirects <file>    Lint one file as a _redirects
 //   cfpages-lint --headers <file>      Lint one file as a _headers
+//   cfpages-lint --routes <file>       Lint one file as a _routes.json
 //   cfpages-lint --json                Print findings as JSON
 //
 // Exit code is 1 if there is any error, else 0. Warnings and info do not fail.
@@ -19,9 +20,10 @@ const val = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : unde
 if (has("-h") || has("--help")) {
   console.log(`cfpages-lint — check a Cloudflare Pages _redirects and _headers for mistakes.
 
-  cfpages-lint [dir]                 Lint _redirects and _headers in <dir> (default: .)
+  cfpages-lint [dir]                 Lint _redirects, _headers and _routes.json in <dir> (default: .)
   cfpages-lint --redirects <file>    Lint one file as a _redirects
   cfpages-lint --headers <file>      Lint one file as a _headers
+  cfpages-lint --routes <file>       Lint one file as a _routes.json
   cfpages-lint --json                Print findings as JSON
 
 Exit code is 1 if there is any error.`);
@@ -38,15 +40,20 @@ const read = async (path) => {
 
 const redirectsPath = val("--redirects");
 const headersPath = val("--headers");
+const routesPath = val("--routes");
 let input;
 
-if (redirectsPath || headersPath) {
-  input = { redirects: redirectsPath ? await read(redirectsPath) : undefined, headers: headersPath ? await read(headersPath) : undefined };
+if (redirectsPath || headersPath || routesPath) {
+  input = {
+    redirects: redirectsPath ? await read(redirectsPath) : undefined,
+    headers: headersPath ? await read(headersPath) : undefined,
+    routes: routesPath ? await read(routesPath) : undefined,
+  };
 } else {
   const dir = args.find((a) => !a.startsWith("-")) || ".";
-  input = { redirects: await read(join(dir, "_redirects")), headers: await read(join(dir, "_headers")) };
-  if (input.redirects === undefined && input.headers === undefined) {
-    console.error(`No _redirects or _headers found in ${dir}.`);
+  input = { redirects: await read(join(dir, "_redirects")), headers: await read(join(dir, "_headers")), routes: await read(join(dir, "_routes.json")) };
+  if (input.redirects === undefined && input.headers === undefined && input.routes === undefined) {
+    console.error(`No _redirects, _headers or _routes.json found in ${dir}.`);
     process.exit(2);
   }
 }

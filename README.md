@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Catch mistakes in your Cloudflare Pages <code>_redirects</code> and <code>_headers</code> before you deploy.</b><br>
+  <b>Catch mistakes in your Cloudflare Pages <code>_redirects</code>, <code>_headers</code> and <code>_routes.json</code> before you deploy.</b><br>
   Cloudflare drops a malformed rule silently at build time — this tells you which line, and why. Zero dependencies.
 </p>
 
@@ -21,7 +21,7 @@
 
 ## Why
 
-Cloudflare Pages configures redirects and custom headers through two plain-text files, [`_redirects`](https://developers.cloudflare.com/pages/configuration/redirects/) and [`_headers`](https://developers.cloudflare.com/pages/configuration/headers/). They have exact rules — a limited set of status codes, one splat per line, a cap on how many rules it will read — and when a line breaks one, Cloudflare doesn't error. It just skips it. The redirect you needed quietly never happens.
+Cloudflare Pages configures a site through three plain-text files: [`_redirects`](https://developers.cloudflare.com/pages/configuration/redirects/), [`_headers`](https://developers.cloudflare.com/pages/configuration/headers/), and [`_routes.json`](https://developers.cloudflare.com/pages/functions/routing/) (which decides what invokes Functions). They have exact rules — a limited set of status codes, one splat per line, a cap on how many rules it will read — and when a line breaks one, Cloudflare doesn't error. It just skips it. The redirect you needed quietly never happens.
 
 `cfpages-lint` reads those files the way Cloudflare does and tells you what will be dropped or misread, with the line number and a plain-language fix, so you find out at your desk instead of in production.
 
@@ -36,9 +36,10 @@ Node ≥ 20. No dependencies.
 ## Use it
 
 ```sh
-cfpages-lint ./dist            # lint _redirects and _headers in a build folder
+cfpages-lint ./dist            # lint _redirects, _headers and _routes.json in a build folder
 cfpages-lint --redirects _redirects
 cfpages-lint --headers _headers
+cfpages-lint --routes _routes.json
 cfpages-lint ./dist --json     # machine-readable
 ```
 
@@ -96,10 +97,19 @@ Grounded in Cloudflare's own documentation (read December 2026).
 - More than one splat per path, malformed placeholders, non-`https` or port-bearing absolute URLs
 - Lines over 2,000 characters; more than 100 rules
 
+**`_routes.json`**
+- Invalid JSON, or a top level that is not an object
+- A `version` that is missing or not the number `1`
+- A missing, non-array, or empty `include` (at least one rule is required)
+- An `exclude` that is not an array; rules that are not strings
+- Rules over 100 characters, rules that do not start with `/`, more than one wildcard, or a wildcard that is not trailing
+- Unrecognised top-level keys, duplicate rules, and more than 100 rules across `include` and `exclude`
+
 ## What it is not
 
 - It does **not** fetch your live site or test that a redirect actually fires — it reads the files statically. Pair it with a real HTTP check for that.
-- It does not cover Bulk Redirects, `_routes.json`, or Pages Functions behaviour, which follow different rules.
+- It checks the shape of `_routes.json`, not your Functions themselves — it can't tell whether a route *should* invoke a Function, only that the file is valid.
+- It does not cover Bulk Redirects or the Dashboard's redirect rules, which follow different rules.
 
 ## Develop
 
